@@ -1,0 +1,198 @@
+================================================================================
+                    ELEVATOR SYSTEM DESIGN PROBLEM
+================================================================================
+
+PROBLEM STATEMENT:
+Design a scalable elevator system for a multi-floor building that efficiently 
+manages multiple elevators, handles user requests, and optimizes elevator movement.
+
+================================================================================
+REQUIREMENTS
+================================================================================
+
+FUNCTIONAL REQUIREMENTS:
+1. Support multiple elevators in the building
+2. Support multiple floors (configurable)
+3. Users can request elevators from any floor
+4. Elevators should pick up and drop off passengers
+5. Display current status (floor, direction, available capacity)
+6. Handle both "up" and "down" requests from each floor
+7. Optimize elevator movement to minimize wait time
+8. Capacity constraints per elevator
+9. Emergency stop functionality
+10. Door open/close operations
+
+KEY FEATURES:
+- Elevator state management (idle, moving up, moving down, stopped)
+- Request queue management
+- Scheduling algorithm to dispatch elevators
+- Display/Panel system showing elevator position
+- Notify users when elevator arrives
+
+NON-FUNCTIONAL REQUIREMENTS:
+- System should be scalable (handle multiple elevators/floors)
+- Low latency for request processing
+- Thread-safe operations (concurrent user requests)
+- Efficient memory usage
+- Minimal average wait time for users
+
+================================================================================
+CORE ENTITIES & DATA STRUCTURES
+================================================================================
+
+1. ELEVATOR
+   - Unique ID
+   - Current floor
+   - Direction (UP, DOWN, IDLE)
+   - Capacity (max passengers)
+   - Current load (number of passengers)
+   - List of floors to visit (internal queue)
+   - State (OPERATIONAL, MAINTENANCE, STOPPED)
+
+2. REQUEST
+   - Source floor
+   - Destination floor
+   - Timestamp
+   - Direction (UP/DOWN)
+   - Status (PENDING, ASSIGNED, COMPLETED)
+
+3. BUILDING
+   - Number of floors
+   - List of elevators
+   - Request queue
+   - Floor panels/buttons
+
+4. FLOOR
+   - Floor number
+   - Up button (if not top floor)
+   - Down button (if not ground floor)
+   - Current requests waiting
+
+================================================================================
+ELEVATOR SCHEDULING ALGORITHMS (Choose One)
+================================================================================
+
+1. SCAN ALGORITHM (Most Common)
+   - Elevator services requests in one direction until no more requests
+   - Then reverses direction
+   - Minimizes wait time
+   - Fair distribution
+
+2. LOOK ALGORITHM
+   - Like SCAN but only goes to the furthest requested floor
+   - More efficient than SCAN
+
+3. FCFS (First Come First Served)
+   - Process requests in order received
+   - Simple but less efficient
+
+4. NEAREST CAR
+   - Send nearest available elevator
+   - Good for small buildings
+
+5. OPTIMAL ASSIGNMENT
+   - Calculate cost for each elevator to handle each request
+   - Assign request to elevator with minimum cost
+
+================================================================================
+INTERFACE & OPERATIONS
+================================================================================
+
+ELEVATOR CLASS:
+- move() - Move elevator one floor in current direction
+- requestFloor(floor) - Add floor to destination queue
+- addPassenger(count) - Add passengers to elevator
+- removePassenger(count) - Remove passengers from elevator
+- getCurrentFloor() - Get current floor
+- getDirection() - Get current direction
+- getStatus() - Get elevator state
+- isFull() - Check if at capacity
+- isEmpty() - Check if no passengers
+
+BUILDING CLASS:
+- requestElevator(sourceFloor, direction) - User request
+- assignElevator(request) - Dispatch elevator
+- getElevatorStatus() - Get all elevator statuses
+- updateElevator() - Update elevator state
+
+REQUEST HANDLER:
+- pickupRequest(request) - Elevator picks up passenger
+- dropoffRequest(request) - Elevator drops off passenger
+- cancelRequest(request) - Cancel pending request
+
+================================================================================
+EDGE CASES & CONSIDERATIONS
+================================================================================
+
+1. Elevator at full capacity
+2. Multiple simultaneous requests
+3. Direction changes (UP -> DOWN)
+4. Stuck elevator scenario
+5. Maintenance mode
+6. Emergency scenarios
+7. Idle elevator allocation
+8. Request from same floor with different directions
+9. Passenger cancellations
+10. Load balancing between elevators
+
+================================================================================
+DESIGN PATTERNS TO USE
+================================================================================
+
+- SINGLETON: Building/ElevatorSystem controller
+- OBSERVER: Notify users when elevator arrives
+- STRATEGY: Different scheduling algorithms
+- STATE: Elevator state machine
+- COMMAND: Request encapsulation
+
+================================================================================
+IMPLEMENTATION STEPS
+================================================================================
+
+PHASE 1: Basic Design
+- Create core classes (Elevator, Building, Request)
+- Implement basic elevator movement
+- Simple FCFS scheduling
+
+PHASE 2: Enhanced Scheduling
+- Implement SCAN algorithm
+- Multiple elevator support
+- Request queue management
+
+PHASE 3: Advanced Features
+- Capacity constraints
+- Multi-directional support
+- Performance optimization
+
+PHASE 4: Additional Features
+- Display/UI system
+- Emergency features
+- Maintenance mode
+
+================================================================================
+TESTING SCENARIOS
+================================================================================
+
+1. Single elevator, single request
+2. Multiple requests from same floor
+3. Multiple elevators, competing requests
+4. Elevator at capacity
+5. Rapid fire requests
+6. Requests with different directions
+7. Load balancing across elevators
+8. Peak hour simulation
+
+================================================================================
+FOLLOW-UP QUESTIONS (For Interview)
+================================================================================
+
+1. How would you handle multiple buildings?
+2. How would you implement real-time monitoring?
+3. How would you handle network failures?
+4. How would you scale this to 100+ floors?
+5. How would you implement predictive maintenance?
+6. How would you optimize energy consumption?
+7. How would you handle priority passengers (handicap, VIP)?
+8. How would you implement destination dispatch?
+
+================================================================================
